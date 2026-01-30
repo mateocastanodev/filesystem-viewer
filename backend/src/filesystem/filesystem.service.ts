@@ -1,12 +1,21 @@
-import { Injectable, BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { Injectable, BadRequestException, ForbiddenException, NotFoundException, Logger } from '@nestjs/common';
 import { promises as fs } from 'fs';
 import * as path from 'path';
 import { FileItemDto, ListDirectoryResponseDto } from './dto/file-item.dto';
 
 @Injectable()
 export class FilesystemService {
-  private readonly allowedRoot = '/home/user/filesystem-viewer';
-  private readonly blockedPaths = ['/etc', '/root', '/sys', '/proc', '/var', '/boot', '/dev'];
+  private readonly logger = new Logger(FilesystemService.name);
+  private readonly allowedRoot = process.env.FILESYSTEM_ROOT || process.cwd();
+  private readonly blockedPaths = process.platform === 'win32' 
+    ? ['C:\\Windows', 'C:\\Program Files', 'C:\\Program Files (x86)']
+    : ['/etc', '/root', '/sys', '/proc', '/var', '/boot', '/dev'];
+
+  constructor() {
+    this.logger.log(`Filesystem root directory: ${this.allowedRoot}`);
+    this.logger.log(`Operating system: ${process.platform}`);
+    this.logger.log(`Blocked system paths: ${this.blockedPaths.join(', ')}`);
+  }
 
   private normalizePath(inputPath: string): string {
     if (!inputPath || inputPath === '/') {

@@ -2,15 +2,36 @@
 
 A web-based filesystem viewer application that allows users to browse and navigate directories. Built with React/Vite frontend and NestJS backend.
 
+## 🚀 Quick Start (No Configuration Required)
+
+```bash
+# 1. Install dependencies
+./setup.sh        # Linux/macOS
+setup.bat         # Windows
+
+# 2. Start the application
+./start.sh        # Linux/macOS
+start.bat         # Windows
+
+# 3. Open http://localhost:5173 in your browser
+```
+
+That's it! You don't need to configure anything else to get started.
+
+📖 **First time using the project?** Read the [Quick Start Guide](GETTING_STARTED.md)
+
 ## Features
 
-- Browse filesystem directories
-- Navigate through folders by clicking
-- Breadcrumb navigation for easy path traversal
-- Display file metadata (name, size, type, modified date)
-- Security-restricted access (limited to project directory)
-- Responsive design with modern UI
-- Real-time loading states and error handling
+- 📁 Browse filesystem directories
+- 🖱️ Navigate through folders by clicking
+- 🧭 Breadcrumb navigation for easy path traversal
+- 📊 Display file metadata (name, size, type, modified date)
+- 🔒 Security-restricted access (configurable root directory)
+- 🎨 Responsive design with modern UI
+- ⚡ Real-time loading states and error handling
+- 🌐 Cross-platform support (Windows, Linux, macOS)
+- 🛠️ Zero configuration required to start
+- ⚙️ Optional custom root directory configuration
 
 ## Tech Stack
 
@@ -32,6 +53,44 @@ A web-based filesystem viewer application that allows users to browse and naviga
 - **Node.js** v18 or higher
 - **npm** v9 or higher
 
+## Quick Start
+
+To start the project from scratch, you just need to install dependencies and run both servers. **No additional configuration required**.
+
+### Option 1: Use the Automatic Setup Script
+
+**Linux/macOS:**
+```bash
+./setup.sh
+```
+
+**Windows:**
+```cmd
+setup.bat
+```
+
+### Option 2: Manual Installation
+
+```bash
+# 1. Install backend dependencies
+cd backend
+npm install
+
+# 2. Start the backend (in one terminal)
+npm run start:dev
+
+# 3. In another terminal, install frontend dependencies
+cd frontend
+npm install
+
+# 4. Start the frontend
+npm run dev
+
+# 5. Open browser at http://localhost:5173
+```
+
+**Note:** By default, the application browses the project directory. If you want to browse a different directory, see the [Configuration](#configuration) section.
+
 ## Project Structure
 
 ```
@@ -47,6 +106,7 @@ filesystem-viewer/
 │   │   │   └── filesystem.module.ts
 │   │   ├── app.module.ts
 │   │   └── main.ts
+│   ├── .env.example
 │   ├── package.json
 │   ├── tsconfig.json
 │   └── nest-cli.json
@@ -70,6 +130,10 @@ filesystem-viewer/
 │   ├── tsconfig.json
 │   ├── vite.config.ts
 │   └── index.html
+├── setup.sh          # Installation script (Linux/macOS)
+├── setup.bat         # Installation script (Windows)
+├── start.sh          # Start script (Linux/macOS)
+├── start.bat         # Start script (Windows)
 └── README.md
 ```
 
@@ -99,9 +163,65 @@ cd frontend
 npm install
 ```
 
+## Configuration
+
+### Environment Variables (Optional)
+
+⚠️ **Note:** Environment variable configuration is **completely optional**. If you don't configure anything, the application will work using the project directory as root.
+
+The backend supports the following environment variables:
+
+- `FILESYSTEM_ROOT` - Root directory for filesystem browsing (optional)
+  - If not set, defaults to the current working directory (`process.cwd()`)
+  - Example: `FILESYSTEM_ROOT=/home/user/documents`
+
+**Linux/macOS:**
+```bash
+export FILESYSTEM_ROOT=/path/to/your/directory
+cd backend
+npm run start:dev
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:FILESYSTEM_ROOT="C:\path\to\your\directory"
+cd backend
+npm run start:dev
+```
+
+**Windows (CMD):**
+```cmd
+set FILESYSTEM_ROOT=C:\path\to\your\directory
+cd backend
+npm run start:dev
+```
+
+### Cross-Platform Support
+
+The application automatically adapts to different operating systems:
+
+- **Linux/macOS**: Blocks system directories like `/etc`, `/root`, `/sys`, `/proc`, `/var`, `/boot`, `/dev`
+- **Windows**: Blocks system directories like `C:\Windows`, `C:\Program Files`, `C:\Program Files (x86)`
+
 ## Running the Application
 
-### Start the Backend Server
+### Option 1: Use the Automatic Start Script (Recommended)
+
+Start both servers with a single command:
+
+**Linux/macOS:**
+```bash
+./start.sh
+```
+
+**Windows:**
+```cmd
+start.bat
+```
+
+### Option 2: Manual Start
+
+#### Start the Backend Server
 
 1. Navigate to the backend directory:
 ```bash
@@ -115,7 +235,7 @@ npm run start:dev
 
 The backend server will start on **http://localhost:3000**
 
-### Start the Frontend Server
+#### Start the Frontend Server
 
 1. Open a new terminal and navigate to the frontend directory:
 ```bash
@@ -184,18 +304,33 @@ GET /api/filesystem/info?path={path}
 
 The application implements several security measures:
 
-- **Path Restriction**: Access is limited to `/home/user/filesystem-viewer` directory only
-- **System Directory Protection**: Blocked access to `/etc`, `/root`, `/sys`, `/proc`, `/var`, `/boot`, `/dev`
+- **Path Restriction**: Access is limited to the configured root directory (defaults to project directory)
+- **System Directory Protection**: 
+  - **Linux/macOS**: Blocks `/etc`, `/root`, `/sys`, `/proc`, `/var`, `/boot`, `/dev`
+  - **Windows**: Blocks `C:\Windows`, `C:\Program Files`, `C:\Program Files (x86)`
 - **Path Traversal Prevention**: All paths are normalized and validated
 - **CORS**: Configured for local development (http://localhost:5173)
+- **Configurable Root**: Use `FILESYSTEM_ROOT` environment variable to set a custom root directory
 
 ## Usage
 
-1. The application starts at the project root directory (`/home/user/filesystem-viewer`)
+1. The application starts at the configured root directory (defaults to project directory)
 2. Click on folder names to navigate into directories
 3. Use the breadcrumb navigation at the top to quickly jump to parent directories
 4. Files are displayed with their size and modification date
 5. Directories are shown with folder icons and are clickable
+
+### Setting a Custom Root Directory
+
+To browse a different directory, set the `FILESYSTEM_ROOT` environment variable before starting the backend:
+
+```bash
+# Linux/macOS
+FILESYSTEM_ROOT=/home/user/documents npm run start:dev
+
+# Windows PowerShell
+$env:FILESYSTEM_ROOT="C:\Users\Documents"; npm run start:dev
+```
 
 ## Development
 
